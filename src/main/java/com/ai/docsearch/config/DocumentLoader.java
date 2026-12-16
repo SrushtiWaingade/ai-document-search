@@ -1,6 +1,7 @@
 package com.ai.docsearch.config;
 
 import com.ai.docsearch.service.DocumentService;
+import com.ai.docsearch.service.IndexService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +16,8 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Runs once at startup: stores every .txt file in app.documents-dir in the DB.
+ * Runs once at startup: stores every .txt file in app.documents-dir in the DB,
+ * then builds the Lucene index from the DB.
  */
 @Component
 public class DocumentLoader implements CommandLineRunner {
@@ -27,6 +29,9 @@ public class DocumentLoader implements CommandLineRunner {
     @Autowired
     DocumentService documentService;
 
+    @Autowired
+    IndexService indexService;
+
     @Value("${app.documents-dir}")
     String documentsDir;
 
@@ -34,6 +39,7 @@ public class DocumentLoader implements CommandLineRunner {
     public void run(String... args) throws IOException {
         int loaded = loadDocuments(Path.of(documentsDir));
         logger.info("Loaded {} documents from {}", loaded, documentsDir);
+        indexService.rebuild();
     }
 
     public int loadDocuments(Path folder) throws IOException {
