@@ -1,0 +1,35 @@
+package com.ai.docsearch.service;
+
+import com.ai.docsearch.models.Document;
+import com.ai.docsearch.repository.DocumentRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Component
+public class DocumentService {
+
+    @Autowired
+    DocumentRepository documentRepository;
+
+    public Document getDocumentById(Long id) {
+        return documentRepository.findById(id).orElse(null);
+    }
+
+    public List<Document> getAllDocuments() {
+        return documentRepository.findAll();
+    }
+
+    public Document saveOrUpdate(String title, String content) {
+        Document document = documentRepository.findByTitle(title);
+        if (document == null) {
+            document = new Document();
+            document.setTitle(title);
+        }
+        document.setContent(content);
+        document.setLoadedAt(LocalDateTime.now());
+        return documentRepository.save(document);
+    }
+}
