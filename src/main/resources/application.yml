@@ -21,3 +21,8 @@ app:
 
 search:
   max-snippets: 8
+
+llm:
+  provider: claude
+  model: claude-opus-5-5
+  timeout-ms: 60000
