@@ -1,0 +1,6 @@
+package com.ai.docsearch.utils;
+
+public interface IConstant {
+
+    String APPLICATION_JSON = "application/json";
+}

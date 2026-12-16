@@ -1,0 +1,15 @@
+# Build output
+target/
+
+# Local H2 database files
+data/
+
+# IntelliJ
+.idea/
+*.iml
+
+# OS
+.DS_Store
+
+# Secrets
+.env
