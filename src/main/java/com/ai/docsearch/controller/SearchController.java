@@ -29,4 +29,9 @@ public class SearchController implements IConstant {
     public HttpEntity<?> getSearch(@PathVariable Long id, @RequestAttribute(API_CLIENT_ATTRIBUTE) ApiClient client) {
         return searchExecutor.getSearch(id, client);
     }
+
+    @RequestMapping(value = "/{id}/trace", method = RequestMethod.GET, produces = APPLICATION_JSON)
+    public HttpEntity<?> getTrace(@PathVariable Long id, @RequestAttribute(API_CLIENT_ATTRIBUTE) ApiClient client) {
+        return searchExecutor.getTrace(id, client);
+    }
 }

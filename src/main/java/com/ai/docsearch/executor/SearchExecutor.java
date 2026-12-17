@@ -9,6 +9,7 @@ import com.ai.docsearch.service.ApiClientService;
 import com.ai.docsearch.service.DocumentService;
 import com.ai.docsearch.service.SearchAgent;
 import com.ai.docsearch.service.SearchService;
+import com.ai.docsearch.service.TraceService;
 import com.ai.docsearch.utils.IConstant;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
@@ -24,6 +25,9 @@ public class SearchExecutor implements IConstant {
 
     @Autowired
     SearchService searchService;
+
+    @Autowired
+    TraceService traceService;
 
     @Autowired
     DocumentService documentService;
@@ -65,6 +69,13 @@ public class SearchExecutor implements IConstant {
             return error(SEARCH_NOT_FOUND, HttpStatus.NOT_FOUND);
         }
         return new ResponseEntity<>(search, HttpStatus.OK);
+    }
+
+    public HttpEntity<?> getTrace(Long id, ApiClient client) {
+        if (searchService.getSearch(id, client.getName()) == null) {
+            return error(SEARCH_NOT_FOUND, HttpStatus.NOT_FOUND);
+        }
+        return new ResponseEntity<>(traceService.getTrace(id), HttpStatus.OK);
     }
 
     private HttpEntity<?> error(String message, HttpStatus status) {
