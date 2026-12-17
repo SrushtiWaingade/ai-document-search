@@ -11,10 +11,11 @@ public class Enums {
 
     public enum TRACE_ACTION {
         VALIDATE,
-        CHECK_AMBIGUITY,
+        PLAN,
         RETRIEVE,
         ANALYZE,
         VERIFY_EVIDENCE,
+        REFINE,
         CONCLUDE,
         LLM_RETRY,
         ERROR

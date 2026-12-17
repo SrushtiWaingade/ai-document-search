@@ -22,6 +22,10 @@ public class DocumentService {
         return documentRepository.findAll();
     }
 
+    public List<String> getAllTitles() {
+        return documentRepository.findAll().stream().map(Document::getTitle).toList();
+    }
+
     public Document saveOrUpdate(String title, String content) {
         Document document = documentRepository.findByTitle(title);
         if (document == null) {

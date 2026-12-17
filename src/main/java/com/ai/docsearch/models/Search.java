@@ -38,7 +38,7 @@ public class Search {
     @Column(length = 1000)
     private String clarifyingQuestion;
 
-    // Lists below are stored as JSON text
+    // stored as json
     @Lob
     private String evidence;
 
@@ -50,6 +50,8 @@ public class Search {
 
     @Column(length = 1000)
     private String nextAction;
+
+    private int rounds;
 
     private LocalDateTime createdAt;
 }

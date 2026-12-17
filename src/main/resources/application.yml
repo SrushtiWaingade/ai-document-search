@@ -21,6 +21,7 @@ app:
 
 search:
   max-snippets: 8
+  max-rounds: 2
 
 llm:
   provider: claude
