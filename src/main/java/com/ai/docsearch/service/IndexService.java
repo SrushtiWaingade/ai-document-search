@@ -31,10 +31,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * In-memory Lucene index. One Lucene doc per sentence, so a hit is already a small snippet.
- * Rebuilt from the DB on every startup.
- */
 @Component
 public class IndexService {
 
@@ -80,12 +76,10 @@ public class IndexService {
         writer.commit();
     }
 
-    /**
-     * BM25 search. documentIds null or empty means search all documents.
-     */
     public List<Snippet> search(String queryText, List<Long> documentIds, int limit) throws IOException {
         List<Snippet> snippets = new ArrayList<>();
-        if (queryText == null || queryText.isBlank()) {
+        // null searches all documents, empty list searches none
+        if (queryText == null || queryText.isBlank() || (documentIds != null && documentIds.isEmpty())) {
             return snippets;
         }
 

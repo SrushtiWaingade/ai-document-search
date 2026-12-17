@@ -53,5 +53,7 @@ public class Search {
 
     private int rounds;
 
+    private String clientName;
+
     private LocalDateTime createdAt;
 }

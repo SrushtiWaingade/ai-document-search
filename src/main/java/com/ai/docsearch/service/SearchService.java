@@ -21,9 +21,10 @@ public class SearchService {
 
     ObjectMapper mapper = new ObjectMapper();
 
-    public SearchResponseDTO getSearch(Long id) {
+    public SearchResponseDTO getSearch(Long id, String clientName) {
         Search search = searchRepository.findById(id).orElse(null);
-        if (search == null) {
+        // other client's search looks same as missing one
+        if (search == null || !clientName.equals(search.getClientName())) {
             return null;
         }
 

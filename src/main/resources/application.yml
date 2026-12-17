@@ -18,6 +18,13 @@ spring:
 
 app:
   documents-dir: ./documents
+  clients:
+    - name: hr
+      api-key: ${HR_API_KEY:local-hr-key}
+      documents: hr-leave-policy, employee-handbook-2019, cafeteria-menu
+    - name: it
+      api-key: ${IT_API_KEY:local-it-key}
+      documents: it-laptop-policy, travel-policy, cafeteria-menu
 
 search:
   max-snippets: 8

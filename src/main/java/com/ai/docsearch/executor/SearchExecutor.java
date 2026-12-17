@@ -2,7 +2,10 @@ package com.ai.docsearch.executor;
 
 import com.ai.docsearch.dto.SearchRequestDTO;
 import com.ai.docsearch.dto.SearchResponseDTO;
+import com.ai.docsearch.models.ApiClient;
+import com.ai.docsearch.models.Document;
 import com.ai.docsearch.models.ErrorResponse;
+import com.ai.docsearch.service.ApiClientService;
 import com.ai.docsearch.service.DocumentService;
 import com.ai.docsearch.service.SearchAgent;
 import com.ai.docsearch.service.SearchService;
@@ -25,7 +28,10 @@ public class SearchExecutor implements IConstant {
     @Autowired
     DocumentService documentService;
 
-    public HttpEntity<?> ask(SearchRequestDTO request) {
+    @Autowired
+    ApiClientService apiClientService;
+
+    public HttpEntity<?> ask(SearchRequestDTO request, ApiClient client) {
         String question = request.getQuestion();
         if (question == null || question.isBlank()) {
             return error(INVALID_QUESTION, HttpStatus.BAD_REQUEST);
@@ -35,22 +41,26 @@ public class SearchExecutor implements IConstant {
         }
         if (request.getDocumentIds() != null) {
             for (Long documentId : request.getDocumentIds()) {
-                if (documentService.getDocumentById(documentId) == null) {
+                Document document = documentService.getDocumentById(documentId);
+                if (document == null) {
                     return error(UNKNOWN_DOCUMENT, HttpStatus.BAD_REQUEST);
+                }
+                if (!apiClientService.canRead(client, document)) {
+                    return error(ACCESS_DENIED, HttpStatus.FORBIDDEN);
                 }
             }
         }
 
         try {
             request.setQuestion(question.trim());
-            return new ResponseEntity<>(searchAgent.search(request), HttpStatus.OK);
+            return new ResponseEntity<>(searchAgent.search(request, client), HttpStatus.OK);
         } catch (Exception e) {
             return error(INTERNAL_ERROR, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    public HttpEntity<?> getSearch(Long id) {
-        SearchResponseDTO search = searchService.getSearch(id);
+    public HttpEntity<?> getSearch(Long id, ApiClient client) {
+        SearchResponseDTO search = searchService.getSearch(id, client.getName());
         if (search == null) {
             return error(SEARCH_NOT_FOUND, HttpStatus.NOT_FOUND);
         }

@@ -2,6 +2,8 @@ package com.ai.docsearch.service;
 
 import com.ai.docsearch.dto.SearchRequestDTO;
 import com.ai.docsearch.dto.SearchResponseDTO;
+import com.ai.docsearch.models.ApiClient;
+import com.ai.docsearch.models.Document;
 import com.ai.docsearch.models.Enums.SEARCH_STATUS;
 import com.ai.docsearch.models.Enums.TRACE_ACTION;
 import com.ai.docsearch.models.Evidence;
@@ -48,9 +50,10 @@ public class SearchAgent implements IConstant {
 
     ObjectMapper mapper = new ObjectMapper();
 
-    public SearchResponseDTO search(SearchRequestDTO request) {
+    public SearchResponseDTO search(SearchRequestDTO request, ApiClient client) {
         Search search = new Search();
         search.setQuestion(request.getQuestion());
+        search.setClientName(client.getName());
         search.setLlmProvider(llmRetryService.getProviderName());
         search.setCreatedAt(LocalDateTime.now());
         search = searchRepository.save(search);
@@ -61,10 +64,18 @@ public class SearchAgent implements IConstant {
         List<Evidence> evidence = new ArrayList<>();
         int round = 0;
         try {
-            traceService.log(searchId, step, "question has " + request.getQuestion().length() + " characters");
+            List<Document> allowed = documentService.getAllowedDocuments(client);
+            List<Long> documentIds = request.getDocumentIds();
+            if (documentIds == null) {
+                documentIds = allowed.stream().map(Document::getId).toList();
+            }
+            int hidden = documentService.getAllDocuments().size() - allowed.size();
+            traceService.log(searchId, step, "question has " + request.getQuestion().length() + " characters, "
+                    + hidden + " documents not accessible to client " + client.getName());
 
             step = TRACE_ACTION.PLAN;
-            SearchPlan plan = llmRetryService.plan(searchId, request.getQuestion(), documentService.getAllTitles());
+            List<String> titles = allowed.stream().map(Document::getTitle).toList();
+            SearchPlan plan = llmRetryService.plan(searchId, request.getQuestion(), titles);
             if (plan.getClarifyingQuestion() != null && !plan.getClarifyingQuestion().isBlank()) {
                 traceService.log(searchId, step, "asking user: " + plan.getClarifyingQuestion());
                 search.setClarifyingQuestion(plan.getClarifyingQuestion());
@@ -83,7 +94,7 @@ public class SearchAgent implements IConstant {
 
                 step = TRACE_ACTION.RETRIEVE;
                 int newSnippets = 0;
-                for (Snippet snippet : retrievalService.retrieve(queries, request.getDocumentIds())) {
+                for (Snippet snippet : retrievalService.retrieve(queries, documentIds)) {
                     if (!snippets.contains(snippet)) {
                         snippets.add(snippet);
                         newSnippets++;
@@ -161,7 +172,6 @@ public class SearchAgent implements IConstant {
         }
         return queries;
     }
-
     private SearchResponseDTO failed(Search search, int round) {
         search.setConclusion(SEARCH_FAILED);
         search.setNextAction("Try again later");
