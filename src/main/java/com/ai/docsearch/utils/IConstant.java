@@ -10,6 +10,7 @@ public interface IConstant {
     int MAX_QUESTION_LENGTH = 500;
 
     String LLM_PROVIDER_CLAUDE = "claude";
+    String LLM_PROVIDER_MOCK = "mock";
     long LLM_MAX_TOKENS = 16000;
     int MAX_LLM_TRIES = 2;
 

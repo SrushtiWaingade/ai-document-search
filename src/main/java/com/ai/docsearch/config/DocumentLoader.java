@@ -2,11 +2,11 @@ package com.ai.docsearch.config;
 
 import com.ai.docsearch.service.DocumentService;
 import com.ai.docsearch.service.IndexService;
+import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -15,12 +15,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 
-/**
- * Runs once at startup: stores every .txt file in app.documents-dir in the DB,
- * then builds the Lucene index from the DB.
- */
 @Component
-public class DocumentLoader implements CommandLineRunner {
+public class DocumentLoader {
 
     private static final Logger logger = LoggerFactory.getLogger(DocumentLoader.class);
 
@@ -35,8 +31,9 @@ public class DocumentLoader implements CommandLineRunner {
     @Value("${app.documents-dir}")
     String documentsDir;
 
-    @Override
-    public void run(String... args) throws IOException {
+    // runs before web server starts, no request sees partial index
+    @PostConstruct
+    public void load() throws IOException {
         int loaded = loadDocuments(Path.of(documentsDir));
         logger.info("Loaded {} documents from {}", loaded, documentsDir);
         indexService.rebuild();
