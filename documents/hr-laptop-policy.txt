@@ -1,0 +1,6 @@
+IT Laptop Policy.
+Every employee is issued one company laptop on joining.
+Laptops are replaced every 3 years, or earlier if the device fails.
+Personal software may not be installed without IT approval.
+Lost or stolen laptops must be reported to the IT helpdesk within 24 hours.
+All laptops must have full disk encryption enabled.

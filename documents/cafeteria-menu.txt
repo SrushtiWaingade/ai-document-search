@@ -1,0 +1,5 @@
+Cafeteria Menu.
+Breakfast is served from 8 AM to 10 AM.
+Lunch is served from 12 PM to 3 PM and includes a vegetarian option every day.
+Fresh fruit and coffee are free for all employees.
+The cafeteria is closed on public holidays.
